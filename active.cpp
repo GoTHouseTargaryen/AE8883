@@ -99,6 +99,57 @@ void initToF() {
     vl53.startRanging();
 }
 
+bool readToF(uint16_t &distOut) {
+    if (!vl53.dataReady()) return false;
+    VL53L4CD_Result_t result;
+    vl53.getRangingData(&result);
+    vl53.clearInterrupt();
+    if (result.range_status != 0) return false; // invalid reading
+    distOut = result.distance_mm;
+    return true;
+}
+
+void setEMs(int pwm) {
+    for (int i = 0; i < 4; i++) {
+        analogWrite(EM_PINS[i], pwm);
+    }
+}
+
+const char* stateName(State s) {
+    switch (s) {
+        case IDLE:     return "IDLE";
+        case APPROACH: return "APPROACH";
+        case LATCHED:  return "LATCHED";
+        default:       return "UNKNOWN";
+    }
+}
+
+void logRow(uint16_t dist, const char* stateName) {
+    float ax = 0, ay = 0, az = 0;
+    float gx = 0, gy = 0, gz = 0;
+    float mx = 0, my = 0, mz = 0;
+
+    if (IMU.accelerationAvailable())  IMU.readAcceleration(ax, ay, az);
+    if (IMU.gyroscopeAvailable())     IMU.readGyroscope(gx, gy, gz);
+    if (IMU.magneticFieldAvailable()) IMU.readMagneticField(mx, my, mz);
+
+    logFile.print(millis());      logFile.print(",");
+    logFile.print(ax, 4);         logFile.print(",");
+    logFile.print(ay, 4);         logFile.print(",");
+    logFile.print(az, 4);         logFile.print(",");
+    logFile.print(gx, 4);         logFile.print(",");
+    logFile.print(gy, 4);         logFile.print(",");
+    logFile.print(gz, 4);         logFile.print(",");
+    logFile.print(mx, 4);         logFile.print(",");
+    logFile.print(my, 4);         logFile.print(",");
+    logFile.print(mz, 4);         logFile.print(",");
+    logFile.print(dist);          logFile.print(",");
+    logFile.print(closureRate, 4); logFile.print(",");
+    logFile.print(emPWM);         logFile.print(",");
+    logFile.println(stateName);
+    logFile.flush();
+}
+
 void epmOff() {
     epm.attach(EPM_PIN);
     epm.writeMicroseconds(EPM_OFF_PULSE);
