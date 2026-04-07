@@ -68,7 +68,7 @@ void initSD() {
         Serial.println("ERROR: SD init failed");
         while (true); // halt — no logging = mission data loss
     }
-    SD.remove("active_log.csv");
+    SD.remove("active_log.csv"); // fresh log each power cycle — intentional for single-mission use
     logFile = SD.open("active_log.csv", FILE_WRITE);
     if (!logFile) {
         Serial.println("ERROR: could not open active_log.csv");
@@ -99,19 +99,6 @@ void initToF() {
     vl53.startRanging();
 }
 
-void setup() {
-    Serial.begin(115200);
-    initPins();
-    initEPM();
-    initIMU();
-    initToF();
-    initSD();
-    prevTime = millis();
-    Serial.println("Active Flyer ready.");
-}
-
-void loop() {}
-
 void epmOff() {
     epm.attach(EPM_PIN);
     epm.writeMicroseconds(EPM_OFF_PULSE);
@@ -125,3 +112,16 @@ void epmOn() {
     delay(200);
     epm.detach();
 }
+
+void setup() {
+    Serial.begin(115200);
+    initPins();
+    initEPM();
+    initIMU();
+    initToF();
+    initSD();
+    prevTime = millis();
+    Serial.println("Active Flyer ready.");
+}
+
+void loop() {}
