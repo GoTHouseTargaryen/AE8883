@@ -111,3 +111,17 @@ void setup() {
 }
 
 void loop() {}
+
+void epmOff() {
+    epm.attach(EPM_PIN);
+    epm.writeMicroseconds(EPM_OFF_PULSE);
+    delay(200);
+    epm.detach();
+}
+
+void epmOn() {
+    epm.attach(EPM_PIN);
+    epm.writeMicroseconds(EPM_ON_PULSE);
+    delay(200);
+    epm.detach();
+}
