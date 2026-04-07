@@ -68,6 +68,7 @@ void initSD() {
         Serial.println("ERROR: SD init failed");
         while (true); // halt — no logging = mission data loss
     }
+    SD.remove("active_log.csv");
     logFile = SD.open("active_log.csv", FILE_WRITE);
     if (!logFile) {
         Serial.println("ERROR: could not open active_log.csv");
