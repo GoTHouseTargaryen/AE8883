@@ -44,7 +44,7 @@ void     epmOff();
 void     epmOn();
 bool     readToF(uint16_t &distOut);
 void     setEMs(int pwm);
-void     logRow(uint16_t dist, const char* stateName);
+void     logRow(uint16_t dist, const char* state);
 const char* stateName(State s);
 
 // ─── Function Bodies ──────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ const char* stateName(State s) {
     }
 }
 
-void logRow(uint16_t dist, const char* stateName) {
+void logRow(uint16_t dist, const char* state) {
     float ax = 0, ay = 0, az = 0;
     float gx = 0, gy = 0, gz = 0;
     float mx = 0, my = 0, mz = 0;
@@ -146,7 +146,7 @@ void logRow(uint16_t dist, const char* stateName) {
     logFile.print(dist);          logFile.print(",");
     logFile.print(closureRate, 4); logFile.print(",");
     logFile.print(emPWM);         logFile.print(",");
-    logFile.println(stateName);
+    logFile.println(state);
     logFile.flush();
 }
 
