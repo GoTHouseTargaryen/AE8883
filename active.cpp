@@ -3,7 +3,7 @@
 #include <SD.h>
 #include <Servo.h>
 #include "Arduino_BMI270_BMM150.h"
-#include "Adafruit_VL53L4CD.h"
+#include <vl53l4cd_class.h>
 
 // ─── Pin Definitions ─────────────────────────────────────────────────────────
 const int EM_PINS[]   = {3, 6, 9, 10};
@@ -24,7 +24,7 @@ enum State { IDLE, APPROACH, LATCHED };
 State currentState = IDLE;
 
 // ─── Hardware Objects ─────────────────────────────────────────────────────────
-Adafruit_VL53L4CD vl53;
+VL53L4CD vl53(&Wire, -1);
 Servo epm;
 File logFile;
 
@@ -92,18 +92,23 @@ void initIMU() {
 
 void initToF() {
     Wire.begin();
-    if (!vl53.begin()) {
+    vl53.begin();
+    vl53.VL53L4CD_Off();
+    if (vl53.InitSensor() != 0) {
         Serial.println("ERROR: VL53L4CD not found");
         while (true);
     }
-    vl53.startRanging();
+    vl53.VL53L4CD_SetRangeTiming(200, 0);
+    vl53.VL53L4CD_StartRanging();
 }
 
 bool readToF(uint16_t &distOut) {
-    if (!vl53.dataReady()) return false;
+    uint8_t isReady = 0;
+    vl53.VL53L4CD_CheckForDataReady(&isReady);
+    if (!isReady) return false;
     VL53L4CD_Result_t result;
-    vl53.getRangingData(&result);
-    vl53.clearInterrupt();
+    vl53.VL53L4CD_GetResult(&result);
+    vl53.VL53L4CD_ClearInterrupt();
     if (result.range_status != 0) return false; // invalid reading
     distOut = result.distance_mm;
     return true;
