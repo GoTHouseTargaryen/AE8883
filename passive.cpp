@@ -23,7 +23,7 @@ void setup() {
         Serial.println("ERROR: SD init failed");
         while (true);
     }
-    SD.remove("passive_log.csv"); // fresh log each power cycle — intentional for single-mission use
+    (void)SD.remove("passive_log.csv"); // fresh log each power cycle — intentional for single-mission use
     logFile = SD.open("passive_log.csv", FILE_WRITE);
     if (!logFile) {
         Serial.println("ERROR: could not open passive_log.csv");
