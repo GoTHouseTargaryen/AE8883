@@ -179,6 +179,7 @@ void loop() {
     uint32_t now = millis();
     float dt = (now - prevTime) / 1000.0f; // seconds
     if (dt <= 0) dt = 0.001f;              // guard against zero dt on first tick
+    prevTime = now;                         // always advance — dt must reflect one loop cycle
 
     // ── Read ToF ──────────────────────────────────────────────────────────────
     uint16_t dist = prevDistance;          // hold last known value if no new data
@@ -189,7 +190,6 @@ void loop() {
             ? 0.0f
             : (float)(prevDistance - freshDist) / dt; // positive = closing
         prevDistance = freshDist;
-        prevTime     = now;
         dist         = freshDist;
     }
 
