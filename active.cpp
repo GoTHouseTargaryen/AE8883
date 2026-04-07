@@ -175,4 +175,63 @@ void setup() {
     Serial.println("Active Flyer ready.");
 }
 
-void loop() {}
+void loop() {
+    uint32_t now = millis();
+    float dt = (now - prevTime) / 1000.0f; // seconds
+    if (dt <= 0) dt = 0.001f;              // guard against zero dt on first tick
+
+    // ── Read ToF ──────────────────────────────────────────────────────────────
+    uint16_t dist = prevDistance;          // hold last known value if no new data
+    uint16_t freshDist;
+    bool gotReading = readToF(freshDist);
+    if (gotReading) {
+        closureRate = (prevDistance == 0)
+            ? 0.0f
+            : (float)(prevDistance - freshDist) / dt; // positive = closing
+        prevDistance = freshDist;
+        prevTime     = now;
+        dist         = freshDist;
+    }
+
+    // ── State Machine ─────────────────────────────────────────────────────────
+    switch (currentState) {
+
+        case IDLE:
+            emPWM = 0;
+            setEMs(0);
+            if (dist > 0 && dist < DETECT_RANGE) {
+                currentState = APPROACH;
+                Serial.println("STATE: APPROACH");
+            }
+            break;
+
+        case APPROACH:
+            if (dist <= DOCK_THRESHOLD) {
+                // Transition to LATCHED
+                setEMs(0);
+                emPWM = 0;
+                epmOn();
+                currentState = LATCHED;
+                Serial.println("STATE: LATCHED — EPM fired");
+            } else {
+                // Bang-bang: full on if closing too slow, fully off if fast enough
+                if (closureRate < TARGET_CLOSURE_RATE) {
+                    emPWM = MAX_PWM;
+                } else {
+                    emPWM = 0;
+                }
+                setEMs(emPWM);
+            }
+            break;
+
+        case LATCHED:
+            // EMs already off, EPM already latched — logging only
+            emPWM = 0;
+            break;
+    }
+
+    // ── Log every iteration ───────────────────────────────────────────────────
+    logRow(dist, stateName(currentState));
+
+    delay(20); // ~50 Hz baseline
+}
