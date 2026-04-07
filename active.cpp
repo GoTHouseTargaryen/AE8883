@@ -50,7 +50,7 @@ const char* stateName(State s);
 // ─── Function Bodies ──────────────────────────────────────────────────────────
 
 void initPins() {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < (int)(sizeof(EM_PINS) / sizeof(EM_PINS[0])); i++) {
         pinMode(EM_PINS[i], OUTPUT);
         analogWrite(EM_PINS[i], 0);
     }
@@ -110,7 +110,7 @@ bool readToF(uint16_t &distOut) {
 }
 
 void setEMs(int pwm) {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < (int)(sizeof(EM_PINS) / sizeof(EM_PINS[0])); i++) {
         analogWrite(EM_PINS[i], pwm);
     }
 }
